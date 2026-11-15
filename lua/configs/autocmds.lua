@@ -5,6 +5,20 @@
 vim.o.autoindent = true
 vim.o.smartindent = true
 
+local function plantuml_2_pdf()
+	local filename = vim.fn.expand('%:p')
+	local basename = vim.fn.expand('%:p:r')
+
+	-- 生成 SVG
+	vim.cmd('!plantuml -tsvg ' .. vim.fn.shellescape(filename))
+
+	-- 转换为 PDF
+	vim.cmd('!rsvg-convert -f pdf -o ' .. vim.fn.shellescape(basename .. '.pdf') .. ' ' .. vim.fn.shellescape(basename .. '.svg'))
+
+	-- 删除临时 SVG 文件
+	vim.cmd('!rm ' .. vim.fn.shellescape(basename .. '.svg'))
+end
+
 -- wrap and check for spell in text filetypes
 vim.api.nvim_create_autocmd("FileType", {
 	pattern = { "c", "h", "cpp" },
@@ -38,21 +52,6 @@ vim.api.nvim_create_autocmd("FileType", {
 		vim.opt_local.iskeyword:append({'-'})
 	end,
 })
-
-local function plantuml_2_pdf()
-	local filename = vim.fn.expand('%:p')
-	local basename = vim.fn.expand('%:p:r')
-
-	-- 生成 SVG
-	vim.cmd('!plantuml -tsvg ' .. vim.fn.shellescape(filename))
-
-	-- 转换为 PDF
-	vim.cmd('!rsvg-convert -f pdf -o ' .. vim.fn.shellescape(basename .. '.pdf') .. ' ' .. vim.fn.shellescape(basename .. '.svg'))
-
-	-- 删除临时 SVG 文件
-	vim.cmd('!rm ' .. vim.fn.shellescape(basename .. '.svg'))
-end
-
 
 vim.api.nvim_create_autocmd('FileType', {
 	pattern = 'plantuml',
@@ -103,4 +102,16 @@ vim.api.nvim_create_autocmd('ModeChanged', {
                        action = "SwitchIMToEN",
                })
        end
+})
+
+-- 回到 Neovim 且处于普通模式时，确保输入法切回英文
+vim.api.nvim_create_autocmd('FocusGained', {
+       callback = function()
+               if vim.fn.mode():sub(1, 1) == 'n' then
+                       send_osc1337({
+                               event = "FocusGained",
+                               action = "SwitchIMToEN",
+                       })
+               end
+       end,
 })

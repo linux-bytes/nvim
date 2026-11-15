@@ -102,6 +102,10 @@ return {
 	},
 	enabled = true,
 	config = function()
+		-- 加载 friendly-snippets 的 VSCode 风格代码段（含 LaTeX 等），
+		-- 缺此行时 luasnip 补全源为空
+		require("luasnip.loaders.from_vscode").lazy_load()
+
 		local cmp = require("cmp")
 		cmp.setup(cmp_setup())
 
