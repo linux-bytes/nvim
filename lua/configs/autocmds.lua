@@ -75,43 +75,40 @@ vim.api.nvim_create_autocmd('FileType', {
 })
 
 local function send_osc1337(data)
-       local text = "\027]1337;SetUserVar=nvim=" .. vim.base64.encode(vim.json.encode(data)) .. "\007"
-       if vim.env.TMUX then
-               text = "\027Ptmux;\027" .. text .. "\027\\"
-       end
-       io.stdout:write(text)
-       io.stdout:flush()
+	local text = '\027]1337;SetUserVar=nvim=' .. vim.base64.encode(vim.json.encode(data)) .. '\007'
+	if vim.env.TMUX then
+		text = '\027Ptmux;\027' .. text .. '\027\\'
+	end
+	io.stdout:write(text)
+	io.stdout:flush()
 end
 
-vim.api.nvim_create_autocmd('InsertEnter', {
-       pattern = '*',
-       callback = function()
-               send_osc1337({ event = "InsertEnter" })
-       end
-})
+local function switch_im_to_en(event)
+	send_osc1337({ event = event, action = 'SwitchIMToEN' })
+end
 
--- 只要进入普通模式或命令行模式，就切回英文
--- （覆盖 <Esc>、<C-[>、<C-c>、: / ?、visual 退出等所有路径）
+-- 普通模式下单按 Esc 不会触发 ModeChanged，也要通知终端切回英文
+local esc = vim.keycode('<Esc>')
+vim.on_key(function(_, typed)
+	if typed == esc and vim.fn.mode() == 'n' then
+		switch_im_to_en('Esc')
+	end
+end)
+
+-- 进入普通模式或命令行模式时切回英文
+-- 覆盖 <Esc>、<C-[>、<C-c>、: / ?、visual 退出等路径
 vim.api.nvim_create_autocmd('ModeChanged', {
-       pattern = { '*:n', '*:c' },
-       callback = function()
-               send_osc1337({
-                       event = "ModeChanged",
-                       from = vim.v.event.old_mode,
-                       to = vim.v.event.new_mode,
-                       action = "SwitchIMToEN",
-               })
-       end
+	pattern = { '*:n', '*:c' },
+	callback = function()
+		switch_im_to_en('ModeChanged')
+	end,
 })
 
 -- 回到 Neovim 且处于普通模式时，确保输入法切回英文
 vim.api.nvim_create_autocmd('FocusGained', {
-       callback = function()
-               if vim.fn.mode():sub(1, 1) == 'n' then
-                       send_osc1337({
-                               event = "FocusGained",
-                               action = "SwitchIMToEN",
-                       })
-               end
-       end,
+	callback = function()
+		if vim.fn.mode() == 'n' then
+			switch_im_to_en('FocusGained')
+		end
+	end,
 })

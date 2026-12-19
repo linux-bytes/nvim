@@ -49,13 +49,6 @@ return {
 			vim.keymap.set('n', '<leader>lo', '<plug>(vimtex-compile-output)', { desc = "查看编译输出" })
 		end,
 		config = function()
-			-- texlab: 提供 LaTeX 补全/跳转/诊断；vimtex 负责编译、预览、语法与缩进，
-			-- 两者分工共存（omni 补全 <C-x><C-o> 仍可作为补充）。
-			-- 注意：texlab 由 cargo 安装在 ~/.cargo/bin，不在 Mason 管理范围内，
-			-- mason-lspconfig 的 automatic_enable 只对 Mason 装的服务器生效，
-			-- 所以这里必须显式 enable，否则 vim.lsp.config 只是空定义、服务器不会启动。
-			vim.lsp.enable("texlab")
-
 			-- LaTeX 缩进：2 空格（LaTeX 社区主流，latexindent 默认），
 			-- 也是本机已有 .tex 文档的实际风格（不设置时 shiftwidth 走默认 8）。
 			-- vimtex 的 VimtexIndentExpr() 按 shiftwidth 增量计算：

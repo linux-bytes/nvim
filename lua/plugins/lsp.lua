@@ -11,8 +11,8 @@ return {
 			-- clangd 等语言服务器把正常运行信息打到 stderr，Neovim RPC 会一律按
 			-- [ERROR] 记录到 ~/.local/state/nvim/lsp.log，导致该文件无限膨胀
 			-- （曾涨到 8.9G）。这里彻底关闭 LSP 日志写入。
-			-- 排查 LSP 问题时临时打开：  :lua vim.lsp.set_log_level("DEBUG")
-			vim.lsp.set_log_level("OFF")
+			-- 排查 LSP 问题时临时打开：  :lua vim.lsp.log.set_level(vim.log.levels.DEBUG)
+			vim.lsp.log.set_level(vim.log.levels.OFF)
 
 			require('mason').setup({
 				ui = {
@@ -33,6 +33,7 @@ return {
 					'lua_ls',
 					'cmake',
 					'clangd',
+					'texlab',
 					--- 'gopls',
 				},
 				-- Enable lsp cursor word highlighting
