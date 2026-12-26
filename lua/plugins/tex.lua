@@ -5,8 +5,15 @@ return {
 		version = "*", -- 跟随最新的稳定 tag（如 v2.19），而不是钉死在某个版本上
 		lazy = false,
 		init = function()
-			-- 1. 查看器设置 (MuPDF)
+			-- 1. 查看器设置：按顺序取第一个已安装的查看器，否则回退到 general。
+			-- 可执行文件名需与 VimTeX 的 method 同名；按优先级往列表里加即可。
 			vim.g.vimtex_view_method = 'general'
+			for _, viewer in ipairs({ 'zathura', 'mupdf' }) do
+				if vim.fn.executable(viewer) == 1 then
+					vim.g.vimtex_view_method = viewer
+					break
+				end
+			end
 
 			-- 2. 编译器设置 (latexmk)
 			vim.g.vimtex_compiler_method = 'latexmk'
