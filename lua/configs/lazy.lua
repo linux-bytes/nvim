@@ -26,9 +26,12 @@ require("lazy").setup({
 	spec = {
 		-- import your plugins
 		{ import = "plugins" },
-		{ import = "custom" },
 	},
-	-- Configure any other settings here. See the documentation for more details.
+	dev = {
+		path = vim.fn.stdpath("config") .. "/forge",
+		patterns = { "linux-bytes/" },
+		fallback = true,
+	},
 	-- colorscheme that will be used when installing plugins.
 	install = { colorscheme = { "gruvbox" } },
 	-- automatically check for plugin updates
